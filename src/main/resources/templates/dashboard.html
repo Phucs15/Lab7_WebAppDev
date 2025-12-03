@@ -1,0 +1,134 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dashboard</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 10px;
+            padding: 30px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+        }
+        h1 { color: #667eea; margin-bottom: 30px; text-align: center; }
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 20px;
+            margin-bottom: 40px;
+        }
+        .stat-card {
+            background-color: #f4f6f9;
+            padding: 20px;
+            border-radius: 8px;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.05);
+            border-left: 5px solid #667eea;
+        }
+        .stat-card.alert {
+            border-left: 5px solid #dc3545; /* Red for alert */
+        }
+        .stat-card h3 {
+            color: #764ba2;
+            font-size: 1rem;
+            margin-bottom: 5px;
+        }
+        .stat-card p {
+            font-size: 2rem;
+            font-weight: bold;
+            color: #333;
+        }
+        .section-header {
+            color: #667eea;
+            margin-top: 30px;
+            margin-bottom: 20px;
+            border-bottom: 2px solid #eee;
+            padding-bottom: 5px;
+        }
+        .list-group {
+            list-style: none;
+            padding: 0;
+        }
+        .list-group-item {
+            padding: 10px 0;
+            border-bottom: 1px solid #eee;
+            display: flex;
+            justify-content: space-between;
+        }
+        .list-group-item:last-child {
+            border-bottom: none;
+        }
+        .low-stock-item {
+            color: #dc3545;
+            font-weight: bold;
+        }
+        .low-stock-count {
+            color: #dc3545;
+        }
+    </style>
+</head>
+<body>
+<div class="container">
+    <h1>📊 Product Inventory Dashboard</h1>
+
+    <div class="stats-grid">
+        <div class="stat-card">
+            <h3>Total Products</h3>
+            <p th:text="${totalCount}">120</p>
+        </div>
+        <div class="stat-card">
+            <h3>Total Inventory Value</h3>
+            <p th:text="'$' + ${#numbers.formatDecimal(totalValue, 0, 'COMMA', 2, 'POINT')}">$1,234,567.89</p>
+        </div>
+        <div class="stat-card">
+            <h3>Average Product Price</h3>
+            <p th:text="'$' + ${#numbers.formatDecimal(averagePrice, 0, 'COMMA', 2, 'POINT')}">$120.00</p>
+        </div>
+        <div th:class="${lowStockProducts.size() > 0 ? 'stat-card alert' : 'stat-card'}">
+            <h3>Low Stock Alerts (<span th:text="${lowStockThreshold}">10</span>)</h3>
+            <p th:text="${lowStockProducts.size()}" th:class="${lowStockProducts.size() > 0 ? 'low-stock-count' : ''}">0</p>
+        </div>
+    </div>
+
+    <h2 class="section-header">Products by Category</h2>
+    <ul class="list-group">
+        <li th:each="entry : ${countByCategory}" class="list-group-item">
+            <span th:text="${entry.key}">Electronics</span>
+            <span th:text="${entry.value}">50</span>
+        </li>
+    </ul>
+
+    <h2 class="section-header">🚨 Low Stock Products (Quantity &lt; <span th:text="${lowStockThreshold}">10</span>)</h2>
+    <div th:if="${lowStockProducts.isEmpty()}">
+        <p>🎉 All products are in good stock!</p>
+    </div>
+    <ul th:if="${!lowStockProducts.isEmpty()}" class="list-group">
+        <li th:each="product : ${lowStockProducts}" class="list-group-item low-stock-item">
+            <span th:text="${product.name} + ' (' + ${product.productCode} + ')'">Widget (P1001)</span>
+            <span th:text="'Stock: ' + ${product.quantity}">Stock: 5</span>
+        </li>
+    </ul>
+
+    <h2 class="section-header">✨ Recently Added Products (Top <span th:text="${recentProducts.size()}">5</span>)</h2>
+    <ul class="list-group">
+        <li th:each="product : ${recentProducts}" class="list-group-item">
+            <span th:text="${product.name}">New Product</span>
+            <span th:text="${#temporals.format(product.createdAt, 'dd-MM-yyyy HH:mm')}">01-12-2025 10:00</span>
+        </li>
+    </ul>
+
+    <div style="margin-top: 30px; text-align: center;">
+        <a th:href="@{/products}" class="btn btn-secondary">← Back to Product List</a>
+    </div>
+</div>
+</body>
+</html>

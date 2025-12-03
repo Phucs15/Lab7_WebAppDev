@@ -51,14 +51,6 @@
             border: 1px solid #f5c6cb;
         }
 
-        .actions {
-            display: flex;
-            justify-content: space-between;
-            margin-bottom: 20px;
-            flex-wrap: wrap;
-            gap: 10px;
-        }
-
         .btn {
             padding: 10px 20px;
             border: none;
@@ -67,6 +59,7 @@
             text-decoration: none;
             display: inline-block;
             transition: all 0.3s;
+            font-weight: 500;
         }
 
         .btn-primary {
@@ -76,6 +69,15 @@
 
         .btn-primary:hover {
             background-color: #5568d3;
+        }
+
+        .btn-secondary {
+            background-color: #6c757d;
+            color: white;
+        }
+
+        .btn-secondary:hover {
+            background-color: #5a6268;
         }
 
         .btn-success {
@@ -93,48 +95,89 @@
             font-size: 14px;
         }
 
-        .search-form {
+        .search-container {
+            background: #f8f9fa;
+            padding: 20px;
+            border-radius: 8px;
+            margin-bottom: 25px;
+            border: 1px solid #e9ecef;
+        }
+
+        .search-header {
+            margin-bottom: 15px;
+            font-size: 1.2rem;
+            color: #667eea;
+            font-weight: 600;
+        }
+
+        .filter-row {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+            margin-bottom: 15px;
+            align-items: center;
+        }
+
+        .keyword-row {
             display: flex;
             gap: 10px;
         }
 
-        .search-form input {
-            padding: 10px;
-            border: 1px solid #ddd;
+        .form-control {
+            padding: 10px 15px;
+            border: 1px solid #ced4da;
             border-radius: 5px;
-            flex: 1;
+            font-size: 14px;
+            transition: border-color 0.15s ease-in-out, box-shadow 0.15s ease-in-out;
+        }
+
+        .form-control:focus {
+            border-color: #667eea;
+            outline: 0;
+            box-shadow: 0 0 0 0.2rem rgba(102, 126, 234, 0.25);
         }
 
         table {
             width: 100%;
-            border-collapse: collapse;
+            border-collapse: separate;
+            border-spacing: 0;
             margin-top: 20px;
+            border-radius: 8px 8px 0 0;
+            overflow: hidden;
         }
 
         th, td {
-            padding: 12px;
+            padding: 15px;
             text-align: left;
-            border-bottom: 1px solid #ddd;
+            border-bottom: 1px solid #eee;
         }
 
         th {
             background-color: #667eea;
             color: white;
+            font-weight: 600;
+            text-transform: uppercase;
+            font-size: 0.9rem;
         }
 
         tr:hover {
-            background-color: #f5f5f5;
+            background-color: #f8f9fa;
         }
 
         .empty-state {
             text-align: center;
             padding: 40px;
             color: #666;
+            font-size: 1.1rem;
         }
 
         .actions-column {
             display: flex;
-            gap: 5px;
+            gap: 8px;
+        }
+
+        .top-actions {
+            margin-bottom: 20px;
         }
     </style>
 </head>
@@ -142,37 +185,86 @@
 <div class="container">
     <h1>📦 Product Management System</h1>
 
-    <!-- Success Message -->
     <div th:if="${message}" class="alert alert-success">
         <span th:text="${message}"></span>
     </div>
 
-    <!-- Error Message -->
     <div th:if="${error}" class="alert alert-error">
         <span th:text="${error}"></span>
     </div>
 
-    <!-- Actions -->
-    <div class="actions">
+    <div class="action-buttons">
         <a th:href="@{/products/new}" class="btn btn-primary">➕ Add New Product</a>
-
-        <form th:action="@{/products/search}" method="get" class="search-form">
-            <input type="text" name="keyword" th:value="${keyword}" placeholder="Search products..." />
-            <button type="submit" class="btn btn-primary">🔍 Search</button>
-        </form>
+        <a th:href="@{/dashboard}" class="btn btn-info" style="margin-left: 10px;">📊 Dashboard</a>
     </div>
 
-    <!-- Products Table -->
+    <div class="search-container">
+        <div class="search-header">Advanced Search</div>
+
+        <form th:action="@{/products/advanced-search}" method="get">
+            <div class="filter-row">
+                <input type="text" name="name" th:value="${searchName}" placeholder="Name contains..." class="form-control" style="flex: 2; min-width: 150px;">
+
+                <select name="category" class="form-control" style="flex: 2; min-width: 150px;">
+                    <option value="">All Categories</option>
+                    <option th:each="cat : ${categories}"
+                            th:value="${cat}"
+                            th:text="${cat}"
+                            th:selected="${cat == searchCategory}">
+                    </option>
+                </select>
+
+                <input type="number" name="minPrice" th:value="${minPrice}" placeholder="Min Price" step="0.01" class="form-control" style="flex: 1; min-width: 100px;">
+                <input type="number" name="maxPrice" th:value="${maxPrice}" placeholder="Max Price" step="0.01" class="form-control" style="flex: 1; min-width: 100px;">
+
+                <button type="submit" class="btn btn-primary" style="min-width: 100px;">🔍 Filter</button>
+                <a th:href="@{/products}" class="btn btn-secondary">Reset</a>
+            </div>
+        </form>
+
+        <form th:action="@{/products/search}" method="get">
+            <div class="keyword-row">
+                <input type="text" name="keyword" th:value="${keyword}" placeholder="Or search by keyword (Paginated)..." class="form-control" style="flex-grow: 1;" />
+                <button type="submit" class="btn btn-primary" style="min-width: 80px;">Go</button>
+            </div>
+        </form>
+    </div>
     <div th:if="${products != null and !products.isEmpty()}">
         <table>
             <thead>
             <tr>
-                <th>ID</th>
-                <th>Code</th>
-                <th>Name</th>
-                <th>Price</th>
-                <th>Quantity</th>
-                <th>Category</th>
+                <th>ID</th> <th>
+                <a th:href="@{/products(sortBy='productCode', sortDir=${sortBy=='productCode' && sortDir=='asc' ? 'desc' : 'asc'})}"
+                   style="color: white; text-decoration: none; display: flex; align-items: center; justify-content: space-between;">
+                    Code
+                    <span th:if="${sortBy=='productCode'}" th:text="${sortDir=='asc' ? '▲' : '▼'}"></span>
+                </a>
+            </th>
+
+                <th>
+                    <a th:href="@{/products(sortBy='name', sortDir=${sortBy=='name' && sortDir=='asc' ? 'desc' : 'asc'})}"
+                       style="color: white; text-decoration: none; display: flex; align-items: center; justify-content: space-between;">
+                        Name
+                        <span th:if="${sortBy=='name'}" th:text="${sortDir=='asc' ? '▲' : '▼'}"></span>
+                    </a>
+                </th>
+
+                <th>
+                    <a th:href="@{/products(sortBy='price', sortDir=${sortBy=='price' && sortDir=='asc' ? 'desc' : 'asc'})}"
+                       style="color: white; text-decoration: none; display: flex; align-items: center; justify-content: space-between;">
+                        Price
+                        <span th:if="${sortBy=='price'}" th:text="${sortDir=='asc' ? '▲' : '▼'}"></span>
+                    </a>
+                </th>
+
+                <th>Quantity</th> <th>
+                <a th:href="@{/products(sortBy='category', sortDir=${sortBy=='category' && sortDir=='asc' ? 'desc' : 'asc'})}"
+                   style="color: white; text-decoration: none; display: flex; align-items: center; justify-content: space-between;">
+                    Category
+                    <span th:if="${sortBy=='category'}" th:text="${sortDir=='asc' ? '▲' : '▼'}"></span>
+                </a>
+            </th>
+
                 <th>Actions</th>
             </tr>
             </thead>
@@ -201,9 +293,26 @@
         </table>
     </div>
 
-    <!-- Empty State -->
     <div th:if="${products == null or products.isEmpty()}" class="empty-state">
         <p>No products found. Add your first product!</p>
+    </div>
+
+    <div th:if="${totalPages != null && totalPages > 1}" style="margin-top: 30px; display: flex; justify-content: center; gap: 8px;">
+        <a th:if="${currentPage > 0}"
+           th:href="@{/products/search(keyword=${keyword}, page=${currentPage - 1})}"
+           class="btn btn-secondary btn-sm">Previous</a>
+
+        <span th:each="i : ${#numbers.sequence(0, totalPages - 1)}">
+        <a th:href="@{/products/search(keyword=${keyword}, page=${i})}"
+           th:text="${i + 1}"
+           th:class="${currentPage == i} ? 'btn btn-primary btn-sm' : 'btn btn-secondary btn-sm'">
+           1
+        </a>
+    </span>
+
+        <a th:if="${currentPage < totalPages - 1}"
+           th:href="@{/products/search(keyword=${keyword}, page=${currentPage + 1})}"
+           class="btn btn-secondary btn-sm">Next</a>
     </div>
 </div>
 </body>
