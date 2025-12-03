@@ -24,7 +24,7 @@ public interface ProductService {
 
     List<Product> getProductsByCategory(String category);
 
-    List<Product> searchAdvanced(String name, String category, BigDecimal minPrice, BigDecimal maxPrice);
+    List<Product> searchAdvanced(String name, String category, BigDecimal minPrice, BigDecimal maxPrice, Sort sort);
 
     List<String> getAllCategories();
 

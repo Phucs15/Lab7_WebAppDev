@@ -3,6 +3,7 @@ package com.example.productmanagement.repository;
 import com.example.productmanagement.entity.Product;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
+import org.springframework.data.domain.Sort;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
@@ -43,7 +44,8 @@ public interface ProductRepository extends JpaRepository<Product, Long> {
     List<Product> searchAdvanced(@Param("name") String name,
                                  @Param("category") String category,
                                  @Param("minPrice") BigDecimal minPrice,
-                                 @Param("maxPrice") BigDecimal maxPrice);
+                                 @Param("maxPrice") BigDecimal maxPrice,
+                                 Sort sort);
 
     @Query("SELECT DISTINCT p.category FROM Product p ORDER BY p.category ASC")
     List<String> findAllCategories();

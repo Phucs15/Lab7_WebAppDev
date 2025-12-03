@@ -121,9 +121,16 @@ public class ProductController {
             @RequestParam(required = false) String category,
             @RequestParam(required = false) BigDecimal minPrice,
             @RequestParam(required = false) BigDecimal maxPrice,
+            @RequestParam(required = false) String sortBy,      // Thêm
+            @RequestParam(defaultValue = "asc") String sortDir, // Thêm
             Model model) {
 
-        List<Product> products = productService.searchAdvanced(name, category, minPrice, maxPrice);
+        Sort sort = Sort.unsorted();
+        if (sortBy != null && !sortBy.isEmpty()) {
+            sort = sortDir.equalsIgnoreCase("asc") ? Sort.by(sortBy).ascending() : Sort.by(sortBy).descending();
+        }
+
+        List<Product> products = productService.searchAdvanced(name, category, minPrice, maxPrice, sort);
 
         List<String> categories = productService.getAllCategories();
 
@@ -134,6 +141,9 @@ public class ProductController {
         model.addAttribute("searchCategory", category);
         model.addAttribute("minPrice", minPrice);
         model.addAttribute("maxPrice", maxPrice);
+
+        model.addAttribute("sortBy", sortBy);
+        model.addAttribute("sortDir", sortDir);
 
         return "product-list";
     }
@@ -153,7 +163,6 @@ public class ProductController {
         model.addAttribute("currentPage", page);
         model.addAttribute("totalPages", productPage.getTotalPages());
         model.addAttribute("keyword", keyword);
-
         model.addAttribute("categories", productService.getAllCategories());
 
         return "product-list";

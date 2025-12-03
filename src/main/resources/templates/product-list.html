@@ -233,16 +233,32 @@
         <table>
             <thead>
             <tr>
-                <th>ID</th> <th>
-                <a th:href="@{/products(sortBy='productCode', sortDir=${sortBy=='productCode' && sortDir=='asc' ? 'desc' : 'asc'})}"
-                   style="color: white; text-decoration: none; display: flex; align-items: center; justify-content: space-between;">
-                    Code
-                    <span th:if="${sortBy=='productCode'}" th:text="${sortDir=='asc' ? '▲' : '▼'}"></span>
-                </a>
-            </th>
+                <th>ID</th>
 
                 <th>
-                    <a th:href="@{/products(sortBy='name', sortDir=${sortBy=='name' && sortDir=='asc' ? 'desc' : 'asc'})}"
+                    <a th:href="@{/products/advanced-search(
+                        name=${searchName},
+                        category=${searchCategory},
+                        minPrice=${minPrice},
+                        maxPrice=${maxPrice},
+                        sortBy='productCode',
+                        sortDir=${sortBy=='productCode' && sortDir=='asc' ? 'desc' : 'asc'}
+                       )}"
+                       style="color: white; text-decoration: none; display: flex; align-items: center; justify-content: space-between;">
+                        Code
+                        <span th:if="${sortBy=='productCode'}" th:text="${sortDir=='asc' ? '▲' : '▼'}"></span>
+                    </a>
+                </th>
+
+                <th>
+                    <a th:href="@{/products/advanced-search(
+                        name=${searchName},
+                        category=${searchCategory},
+                        minPrice=${minPrice},
+                        maxPrice=${maxPrice},
+                        sortBy='name',
+                        sortDir=${sortBy=='name' && sortDir=='asc' ? 'desc' : 'asc'}
+                       )}"
                        style="color: white; text-decoration: none; display: flex; align-items: center; justify-content: space-between;">
                         Name
                         <span th:if="${sortBy=='name'}" th:text="${sortDir=='asc' ? '▲' : '▼'}"></span>
@@ -250,20 +266,36 @@
                 </th>
 
                 <th>
-                    <a th:href="@{/products(sortBy='price', sortDir=${sortBy=='price' && sortDir=='asc' ? 'desc' : 'asc'})}"
+                    <a th:href="@{/products/advanced-search(
+                        name=${searchName},
+                        category=${searchCategory},
+                        minPrice=${minPrice},
+                        maxPrice=${maxPrice},
+                        sortBy='price',
+                        sortDir=${sortBy=='price' && sortDir=='asc' ? 'desc' : 'asc'}
+                       )}"
                        style="color: white; text-decoration: none; display: flex; align-items: center; justify-content: space-between;">
                         Price
                         <span th:if="${sortBy=='price'}" th:text="${sortDir=='asc' ? '▲' : '▼'}"></span>
                     </a>
                 </th>
 
-                <th>Quantity</th> <th>
-                <a th:href="@{/products(sortBy='category', sortDir=${sortBy=='category' && sortDir=='asc' ? 'desc' : 'asc'})}"
-                   style="color: white; text-decoration: none; display: flex; align-items: center; justify-content: space-between;">
-                    Category
-                    <span th:if="${sortBy=='category'}" th:text="${sortDir=='asc' ? '▲' : '▼'}"></span>
-                </a>
-            </th>
+                <th>Quantity</th>
+
+                <th>
+                    <a th:href="@{/products/advanced-search(
+                        name=${searchName},
+                        category=${searchCategory},
+                        minPrice=${minPrice},
+                        maxPrice=${maxPrice},
+                        sortBy='category',
+                        sortDir=${sortBy=='category' && sortDir=='asc' ? 'desc' : 'asc'}
+                       )}"
+                       style="color: white; text-decoration: none; display: flex; align-items: center; justify-content: space-between;">
+                        Category
+                        <span th:if="${sortBy=='category'}" th:text="${sortDir=='asc' ? '▲' : '▼'}"></span>
+                    </a>
+                </th>
 
                 <th>Actions</th>
             </tr>

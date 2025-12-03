@@ -59,11 +59,11 @@ public class ProductServiceImpl implements ProductService {
     }
 
     @Override
-    public List<Product> searchAdvanced(String name, String category, BigDecimal minPrice, BigDecimal maxPrice) {
+    public List<Product> searchAdvanced(String name, String category, BigDecimal minPrice, BigDecimal maxPrice, Sort sort) { // <--- Thêm Sort sort
         if (category != null && category.trim().isEmpty()) {
             category = null;
         }
-        return productRepository.searchAdvanced(name, category, minPrice, maxPrice);
+        return productRepository.searchAdvanced(name, category, minPrice, maxPrice, sort);
     }
 
     @Override
